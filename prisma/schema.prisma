@@ -1,0 +1,566 @@
+// MediFlow — Healthcare Operations Platform
+// Prisma schema (PostgreSQL)
+//
+// Conventions
+// - Calendar dates that describe a clinic day (appointment date, override date,
+//   date of birth) are stored as ISO date strings ("YYYY-MM-DD") in clinic time
+//   (Asia/Dhaka). This avoids timezone drift for date-only business facts.
+// - Instants (slot start/end, timestamps) are stored as UTC `timestamp(3)`.
+// - Money is stored as NUMERIC(12,2).
+// - Additional database-level guarantees (partial unique indexes) are added in
+//   the SQL migration: one active appointment per doctor slot, and at most one
+//   in-consultation appointment per doctor per day.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  RECEPTIONIST
+  DOCTOR
+  LAB_TECHNICIAN
+  PATHOLOGIST
+  PATIENT
+}
+
+enum Gender {
+  MALE
+  FEMALE
+  OTHER
+}
+
+enum AppointmentStatus {
+  SCHEDULED
+  CHECKED_IN
+  IN_CONSULTATION
+  COMPLETED
+  CANCELLED
+  NO_SHOW
+  NEEDS_RESCHEDULE
+}
+
+enum OverrideType {
+  DAY_OFF
+  MODIFIED_HOURS
+}
+
+enum LabOrderStatus {
+  ORDERED
+  SAMPLE_COLLECTED
+  IN_PROGRESS
+  AWAITING_REVIEW
+  RELEASED
+  CANCELLED
+}
+
+enum ResultFlag {
+  NORMAL
+  LOW
+  HIGH
+  CRITICAL
+}
+
+enum InvoiceStatus {
+  UNPAID
+  PARTIALLY_PAID
+  PAID
+  CANCELLED
+}
+
+enum PaymentMethod {
+  CASH
+  CARD
+  BKASH
+  NAGAD
+}
+
+enum NotificationType {
+  APPOINTMENT_BOOKED
+  APPOINTMENT_CANCELLED
+  APPOINTMENT_RESCHEDULED
+  SCHEDULE_CHANGED
+  QUEUE_TURN
+  LAB_UPDATE
+  REPORT_RELEASED
+  PAYMENT_RECEIVED
+  SYSTEM
+}
+
+enum SourceType {
+  CONSULTATION
+  LAB_TEST
+  OTHER
+}
+
+model Branch {
+  id        String  @id @default(cuid())
+  code      String  @unique
+  name      String
+  address   String
+  phone     String
+  email     String?
+  isActive  Boolean @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  users          User[]
+  patients       Patient[]         @relation("PatientRegistrationBranch")
+  schedules      DoctorSchedule[]
+  overrides      ScheduleOverride[]
+  appointments   Appointment[]
+  labOrders      LabOrder[]
+  invoices       Invoice[]
+  auditLogs      AuditLog[]
+}
+
+model User {
+  id                 String    @id @default(cuid())
+  email              String    @unique
+  passwordHash       String
+  fullName           String
+  phone              String?
+  role               Role
+  branchId           String?
+  isActive           Boolean   @default(true)
+  failedLoginAttempts Int      @default(0)
+  lockedUntil        DateTime?
+  lastLoginAt        DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  branch            Branch?            @relation(fields: [branchId], references: [id])
+  sessions          Session[]
+  doctorProfile     DoctorProfile?
+  patient           Patient?
+  notifications     Notification[]
+  auditLogs         AuditLog[]
+
+  paymentsReceived  Payment[]          @relation("PaymentReceivedBy")
+  refundsIssued     Refund[]           @relation("RefundIssuedBy")
+  appointmentsBooked Appointment[]     @relation("AppointmentBookedBy")
+  appointmentsCancelled Appointment[]  @relation("AppointmentCancelledBy")
+  labOrdersCreated  LabOrder[]         @relation("LabOrderCreatedBy")
+  labOrdersCollected LabOrder[]        @relation("LabOrderCollectedBy")
+  labOrdersSubmitted LabOrder[]        @relation("LabOrderSubmittedBy")
+  labOrdersReviewed LabOrder[]         @relation("LabOrderReviewedBy")
+  labResultsEntered LabOrderItem[]     @relation("LabResultEnteredBy")
+  overridesCreated  ScheduleOverride[] @relation("OverrideCreatedBy")
+  invoicesCreated   Invoice[]          @relation("InvoiceCreatedBy")
+  invoicesCancelled Invoice[]          @relation("InvoiceCancelledBy")
+  patientsRegistered Patient[]         @relation("PatientRegisteredBy")
+
+  @@index([branchId, role])
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  tokenHash String   @unique
+  userId    String
+  expiresAt DateTime
+  ipAddress String?
+  userAgent String?
+
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model Patient {
+  id                  String   @id @default(cuid())
+  /// Human-friendly medical record number, e.g. PT-000042. Shared across branches.
+  mrn                 String   @unique
+  userId              String?  @unique
+  fullName            String
+  phone               String   @unique
+  email               String?
+  gender              Gender
+  dateOfBirth         String
+  bloodGroup          String?
+  address             String?
+  emergencyContactName  String?
+  emergencyContactPhone String?
+  allergies           String?
+
+  registrationBranchId String
+  createdById          String?
+
+  /// Optimistic concurrency control. Incremented on every update.
+  version   Int      @default(1)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user               User?   @relation(fields: [userId], references: [id], onDelete: SetNull)
+  registrationBranch Branch  @relation("PatientRegistrationBranch", fields: [registrationBranchId], references: [id])
+  createdBy          User?   @relation("PatientRegisteredBy", fields: [createdById], references: [id])
+
+  appointments Appointment[]
+  labOrders    LabOrder[]
+  invoices     Invoice[]
+
+  @@index([fullName])
+  @@index([registrationBranchId])
+}
+
+model DoctorProfile {
+  id             String  @id @default(cuid())
+  userId         String  @unique
+  specialization String
+  qualifications String
+  consultationFee Decimal @db.Decimal(10, 2)
+  bio            String?
+  isAcceptingAppointments Boolean @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user        User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  schedules   DoctorSchedule[]
+  overrides   ScheduleOverride[]
+  appointments Appointment[]
+  labOrders   LabOrder[]
+}
+
+/// Recurring weekly availability session (e.g. Sunday 10:00–13:00, 20-minute slots).
+model DoctorSchedule {
+  id          String  @id @default(cuid())
+  doctorId    String
+  branchId    String
+  /// 0 = Sunday … 6 = Saturday
+  dayOfWeek   Int
+  /// "HH:mm" in clinic local time (24h)
+  startTime   String
+  endTime     String
+  slotMinutes Int     @default(20)
+  isActive    Boolean @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  doctor DoctorProfile @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+  branch Branch        @relation(fields: [branchId], references: [id])
+
+  @@unique([doctorId, dayOfWeek, startTime])
+  @@index([doctorId, dayOfWeek])
+}
+
+/// A one-off change to a doctor's day: full day off, or modified hours.
+model ScheduleOverride {
+  id          String       @id @default(cuid())
+  doctorId    String
+  branchId    String
+  /// ISO date "YYYY-MM-DD" (clinic time)
+  date        String
+  type        OverrideType
+  startTime   String?
+  endTime     String?
+  slotMinutes Int?
+  reason      String
+  createdById String
+
+  createdAt DateTime @default(now())
+
+  doctor    DoctorProfile @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+  branch    Branch        @relation(fields: [branchId], references: [id])
+  createdBy User          @relation("OverrideCreatedBy", fields: [createdById], references: [id])
+
+  @@unique([doctorId, date])
+  @@index([date])
+}
+
+model Appointment {
+  id              String            @id @default(cuid())
+  /// ISO date "YYYY-MM-DD" (clinic time)
+  appointmentDate String
+  slotStart       DateTime
+  slotEnd         DateTime
+  /// Serial number for the doctor's queue on this date (1..N), assigned at booking.
+  tokenNumber     Int
+  status          AppointmentStatus @default(SCHEDULED)
+
+  patientId String
+  doctorId  String
+  branchId  String
+
+  chiefComplaint String?
+
+  bookedById String?
+
+  checkedInAt           DateTime?
+  consultationStartedAt DateTime?
+  completedAt           DateTime?
+  cancelledAt           DateTime?
+  cancelledById         String?
+  cancellationReason    String?
+  needsRescheduleReason String?
+
+  consultationNotes String?
+  diagnosis         String?
+  followUpDate      String?
+
+  version   Int      @default(1)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  patient     Patient       @relation(fields: [patientId], references: [id])
+  doctor      DoctorProfile @relation(fields: [doctorId], references: [id])
+  branch      Branch        @relation(fields: [branchId], references: [id])
+  bookedBy    User?         @relation("AppointmentBookedBy", fields: [bookedById], references: [id])
+  cancelledBy User?         @relation("AppointmentCancelledBy", fields: [cancelledById], references: [id])
+
+  invoice   Invoice?
+  labOrders LabOrder[]
+
+  @@unique([doctorId, appointmentDate, tokenNumber])
+  @@index([doctorId, appointmentDate, status])
+  @@index([patientId])
+  @@index([branchId, appointmentDate])
+  @@index([appointmentDate, status])
+}
+
+model LabTest {
+  id              String  @id @default(cuid())
+  code            String  @unique
+  name            String
+  category        String
+  sampleType      String
+  price           Decimal @db.Decimal(10, 2)
+  turnaroundHours Int     @default(24)
+  unit            String?
+  referenceRange  String?
+  isActive        Boolean @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  orderItems LabOrderItem[]
+
+  @@index([category])
+}
+
+model LabOrder {
+  id          String         @id @default(cuid())
+  /// e.g. LAB-20261229-0001
+  orderNumber String         @unique
+  patientId   String
+  branchId    String
+  doctorId    String?
+  appointmentId String?
+  createdById String
+  status      LabOrderStatus @default(ORDERED)
+  notes       String?
+
+  sampleBarcode String? @unique
+
+  collectedAt         DateTime?
+  collectedById       String?
+  processingStartedAt DateTime?
+  submittedAt         DateTime?
+  submittedById       String?
+  reviewedAt          DateTime?
+  reviewedById        String?
+  releasedAt          DateTime?
+  rejectionReason     String?
+  reviewNote          String?
+  /// e.g. RPT-20261229-0001, generated when the report is released.
+  reportCode          String?  @unique
+
+  /// Optimistic concurrency control. Incremented on every transition.
+  version   Int      @default(1)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  patient     Patient       @relation(fields: [patientId], references: [id])
+  branch      Branch        @relation(fields: [branchId], references: [id])
+  doctor      DoctorProfile? @relation(fields: [doctorId], references: [id])
+  appointment Appointment?  @relation(fields: [appointmentId], references: [id])
+  createdBy   User          @relation("LabOrderCreatedBy", fields: [createdById], references: [id])
+  collectedBy User?         @relation("LabOrderCollectedBy", fields: [collectedById], references: [id])
+  submittedBy User?         @relation("LabOrderSubmittedBy", fields: [submittedById], references: [id])
+  reviewedBy  User?         @relation("LabOrderReviewedBy", fields: [reviewedById], references: [id])
+
+  items   LabOrderItem[]
+  invoice Invoice?
+
+  @@index([branchId, status])
+  @@index([patientId])
+  @@index([status])
+  @@index([createdAt])
+}
+
+model LabOrderItem {
+  id          String  @id @default(cuid())
+  labOrderId  String
+  labTestId   String
+  /// Snapshots so historical reports stay accurate if the catalogue changes.
+  testCode    String
+  testName    String
+  price       Decimal @db.Decimal(10, 2)
+
+  resultValue    String?
+  resultUnit     String?
+  referenceRange String?
+  flag           ResultFlag?
+  enteredById    String?
+  enteredAt      DateTime?
+
+  labOrder LabOrder @relation(fields: [labOrderId], references: [id], onDelete: Cascade)
+  labTest  LabTest  @relation(fields: [labTestId], references: [id])
+  enteredBy User?   @relation("LabResultEnteredBy", fields: [enteredById], references: [id])
+
+  @@unique([labOrderId, labTestId])
+}
+
+model Invoice {
+  id            String        @id @default(cuid())
+  /// e.g. INV-20261229-0001
+  invoiceNumber String        @unique
+  patientId     String
+  branchId      String
+  appointmentId String?       @unique
+  labOrderId    String?       @unique
+  status        InvoiceStatus @default(UNPAID)
+
+  subtotal       Decimal @db.Decimal(12, 2)
+  discountAmount Decimal @default(0) @db.Decimal(12, 2)
+  discountReason String?
+  total          Decimal @db.Decimal(12, 2)
+  /// Net amount currently held against the invoice (payments minus refunds).
+  paidAmount     Decimal @default(0) @db.Decimal(12, 2)
+  /// Cumulative refunds ever issued on this invoice.
+  refundedAmount Decimal @default(0) @db.Decimal(12, 2)
+
+  cancellationReason String?
+  cancelledAt        DateTime?
+  cancelledById      String?
+  createdById        String?
+
+  /// Optimistic concurrency control. Incremented on every mutation.
+  version   Int      @default(1)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  patient     Patient       @relation(fields: [patientId], references: [id])
+  branch      Branch        @relation(fields: [branchId], references: [id])
+  appointment Appointment?  @relation(fields: [appointmentId], references: [id])
+  labOrder    LabOrder?     @relation(fields: [labOrderId], references: [id])
+  createdBy   User?         @relation("InvoiceCreatedBy", fields: [createdById], references: [id])
+  cancelledBy User?         @relation("InvoiceCancelledBy", fields: [cancelledById], references: [id])
+
+  items    InvoiceItem[]
+  payments Payment[]
+  refunds  Refund[]
+
+  @@index([branchId, status])
+  @@index([patientId])
+  @@index([status])
+  @@index([createdAt])
+}
+
+enum InvoiceItemSource {
+  CONSULTATION
+  LAB_TEST
+  OTHER
+}
+
+model InvoiceItem {
+  id          String            @id @default(cuid())
+  invoiceId   String
+  description String
+  sourceType  InvoiceItemSource @default(OTHER)
+  quantity    Int               @default(1)
+  unitPrice   Decimal           @db.Decimal(10, 2)
+  lineTotal   Decimal           @db.Decimal(12, 2)
+
+  invoice Invoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+
+  @@index([invoiceId])
+}
+
+model Payment {
+  id            String        @id @default(cuid())
+  /// e.g. RCP-20261229-0001
+  receiptNumber String        @unique
+  invoiceId     String
+  amount        Decimal       @db.Decimal(12, 2)
+  method        PaymentMethod
+  reference     String?
+  note          String?
+  receivedById  String
+  paidAt        DateTime      @default(now())
+
+  invoice    Invoice @relation(fields: [invoiceId], references: [id])
+  receivedBy User    @relation("PaymentReceivedBy", fields: [receivedById], references: [id])
+
+  @@index([invoiceId])
+  @@index([paidAt])
+}
+
+model Refund {
+  id           String        @id @default(cuid())
+  /// e.g. RFD-20261229-0001
+  refundNumber String        @unique
+  invoiceId    String
+  amount       Decimal       @db.Decimal(12, 2)
+  reason       String
+  method       PaymentMethod
+  refundedById String
+  refundedAt   DateTime      @default(now())
+
+  invoice    Invoice @relation(fields: [invoiceId], references: [id])
+  refundedBy User    @relation("RefundIssuedBy", fields: [refundedById], references: [id])
+
+  @@index([invoiceId])
+  @@index([refundedAt])
+}
+
+model Notification {
+  id     String           @id @default(cuid())
+  userId String
+  type   NotificationType
+  title  String
+  body   String
+  link   String?
+  readAt DateTime?
+
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, readAt])
+  @@index([createdAt])
+}
+
+model AuditLog {
+  id         String  @id @default(cuid())
+  actorId    String?
+  actorName  String
+  actorRole  Role?
+  branchId   String?
+  entityType String
+  entityId   String
+  action     String
+  summary    String
+  diff       Json?
+  reason     String?
+  ipAddress  String?
+
+  createdAt DateTime @default(now())
+
+  actor  User?   @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  branch Branch? @relation(fields: [branchId], references: [id])
+
+  @@index([entityType, entityId])
+  @@index([createdAt])
+  @@index([actorId])
+}

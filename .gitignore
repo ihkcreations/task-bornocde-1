@@ -1,0 +1,32 @@
+# dependencies
+/node_modules
+/.pnp
+.pnp.js
+
+# next.js
+/.next/
+/out/
+next-env.d.ts
+
+# production
+/build
+
+# local database (embedded postgres data directory)
+/.pgdata/
+/pgdata/
+*.log
+pg-*.log
+
+# env files
+.env
+.env*.local
+!.env.example
+
+# testing / tooling
+/coverage
+.vitest
+*.tsbuildinfo
+
+# misc
+.DS_Store
+Thumbs.db
