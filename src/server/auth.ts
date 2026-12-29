@@ -116,7 +116,9 @@ export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
 });
 
 export function homeForRole(role: Role): string {
-  return role === "PATIENT" ? "/portal" : "/dashboard";
+  if (role === "PATIENT") return "/portal";
+  if (role === "LAB_TECHNICIAN" || role === "PATHOLOGIST") return "/lab";
+  return "/dashboard";
 }
 
 /** Guard for server components / layouts. Redirects unauthenticated or unauthorised users. */

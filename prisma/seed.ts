@@ -998,7 +998,10 @@ async function seedFuture() {
         if (doctor.profileId === "doc_kamrul" && offset === 4 && k === 1) patient = rahim;
 
         const token = k + 1;
-        const createdAt = new Date(nowMs - (total - token + 1) * 53 * 60_000 - 80 * 60_000 - di * 7 * 60_000);
+        // Booked over the last few days (never "today") so that today's
+        // collections reflect today's visits rather than future bookings.
+        const daysAgo = 1 + ((di + offset + k) % 4);
+        const createdAt = new Date(nowMs - daysAgo * 24 * 60 * 60_000 - (total - token + 1) * 53 * 60_000 - 80 * 60_000 - di * 7 * 60_000);
         const cycle: PaymentPlan[] = ["PAID", "UNPAID", "PAID", "PARTIAL"];
         const plan = cycle[(k + offset + di) % cycle.length];
 

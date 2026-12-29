@@ -252,6 +252,7 @@ function serializeLabDetail(o: LabDetailRow) {
     reportCode: o.reportCode,
     rejectionReason: o.rejectionReason,
     reviewNote: o.reviewNote,
+    submittedById: o.submittedById,
     version: o.version,
     createdAt: o.createdAt,
     collectedAt: o.collectedAt,

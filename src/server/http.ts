@@ -64,8 +64,8 @@ export interface RouteOptions {
 export async function handleRoute(
   req: NextRequest,
   options: RouteOptions,
-  fn: (ctx: AuthedContext) => Promise<NextResponse>,
-): Promise<NextResponse> {
+  fn: (ctx: AuthedContext) => Promise<Response>,
+): Promise<Response> {
   try {
     assertSameOrigin(req);
     const user = await getSessionUser();
@@ -84,8 +84,8 @@ export async function handleRoute(
 /** Wraps a public API route (still applies the origin check for mutations). */
 export async function handlePublicRoute(
   req: NextRequest,
-  fn: () => Promise<NextResponse>,
-): Promise<NextResponse> {
+  fn: () => Promise<Response>,
+): Promise<Response> {
   try {
     assertSameOrigin(req);
     return await fn();

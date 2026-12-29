@@ -55,8 +55,28 @@
     background: #fff !important;
   }
 
+  /* Print only the element marked `.print-area` (reports, receipts). */
+  body * {
+    visibility: hidden;
+  }
+
+  .print-area,
+  .print-area * {
+    visibility: visible;
+  }
+
   .print-area {
-    box-shadow: none !important;
+    position: absolute !important;
+    left: 0;
+    top: 0;
+    width: 100%;
+    margin: 0 !important;
     border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+  }
+
+  @page {
+    margin: 14mm;
   }
 }
