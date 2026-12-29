@@ -18,12 +18,12 @@ import { addDays, dayOfWeek, formatDate, formatTime, isValidTimeString, timeToMi
 import { OVERRIDE_TYPE_LABELS, type OverrideType } from "@/lib/constants";
 import type { Actor } from "../types";
 import type { z } from "zod";
-import type { createScheduleSchema, scheduleOverrideSchema, updateScheduleSchema } from "@/lib/schemas";
+import type { createScheduleSchema, updateScheduleSchema } from "@/lib/schemas";
 import { serializeSchedule } from "./doctors";
 
 type CreateScheduleInput = z.infer<typeof createScheduleSchema>;
 type UpdateScheduleInput = z.infer<typeof updateScheduleSchema>;
-type OverrideInput = z.infer<typeof scheduleOverrideSchema>;
+type OverrideInput = { doctorId: string; date: string; type: OverrideType; startTime?: string | null; endTime?: string | null; slotMinutes?: number | null; reason: string };
 
 const ACTIVE_FUTURE_STATUSES = ["SCHEDULED", "CHECKED_IN"] as const;
 

@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import useSWR from "swr";
-import { CalendarDays, CalendarPlus, Clock3, FileText, FlaskConical, MapPin, Stethoscope, X } from "lucide-react";
+import { CalendarDays, CalendarPlus, Clock3, FileText, FlaskConical, X } from "lucide-react";
 import { useSession } from "@/components/session-context";
 import { useToast } from "@/components/toast";
 import { AppointmentBookingForm, CancelAppointmentModal, RescheduleModal, type CancelTarget, type RescheduleTarget } from "@/components/appointments";
@@ -42,7 +42,7 @@ export function PortalAppointments() {
   const [summaryId, setSummaryId] = useState<string | null>(null);
 
   const doctors = useMemo(() => (doctorData?.doctors ?? []).filter((d) => d.isActive), [doctorData]);
-  const items = data?.items ?? [];
+  const items = useMemo(() => data?.items ?? [], [data]);
   const upcoming = useMemo(() => items.filter((a) => UPCOMING_STATUSES.includes(a.status)).sort((a, b) => new Date(a.slotStart).getTime() - new Date(b.slotStart).getTime()), [items]);
   const past = useMemo(() => items.filter((a) => !UPCOMING_STATUSES.includes(a.status)).sort((a, b) => new Date(b.slotStart).getTime() - new Date(a.slotStart).getTime()), [items]);
   const patient = patientData?.patient;
@@ -303,6 +303,3 @@ function AppointmentSummaryModal({ id, onClose }: { id: string; onClose: () => v
     </Modal>
   );
 }
-
-void MapPin;
-void Stethoscope;

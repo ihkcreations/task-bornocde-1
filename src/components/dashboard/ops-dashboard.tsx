@@ -11,7 +11,6 @@ import {
   CircleDollarSign,
   Clock3,
   FlaskConical,
-  ListOrdered,
   RefreshCw,
   Stethoscope,
   Users,

@@ -73,7 +73,7 @@ export default function DocsPage() {
 
   return (
     <div className="min-h-screen bg-white">
-      {/* eslint-disable-next-line @next/next/no-page-custom-font */}
+      {/* eslint-disable-next-line @next/next/no-css-tags */}
       <link rel="stylesheet" href="/swagger-ui/swagger-ui.css" />
       <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">

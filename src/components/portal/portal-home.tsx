@@ -24,10 +24,8 @@ import {
   Alert,
   AppointmentStatusBadge,
   Badge,
-  Button,
   Card,
   CardHeader,
-  InvoiceStatusBadge,
   LoadingBlock,
   PageHeader,
   StatCard,
@@ -376,5 +374,3 @@ function TokenPill({ token, state, label }: { token: number; state: "done" | "ah
     </span>
   );
 }
-
-void Button;

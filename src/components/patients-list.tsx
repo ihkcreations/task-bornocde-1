@@ -7,7 +7,7 @@ import useSWR from "swr";
 import { ChevronLeft, ChevronRight, Search, UserPlus, Users } from "lucide-react";
 import { useSession } from "@/components/session-context";
 import { useToast } from "@/components/toast";
-import { Alert, Badge, Button, Card, EmptyState, Field, Input, LoadingBlock, Modal, PageHeader, Select, Textarea, cn } from "@/components/ui";
+import { Alert, Badge, Button, Card, EmptyState, Field, Input, LoadingBlock, Modal, PageHeader, Select, Textarea } from "@/components/ui";
 import { ApiError, apiFetch, errorMessage, qs } from "@/lib/client";
 import { BLOOD_GROUPS, GENDERS, GENDER_LABELS, type Gender } from "@/lib/constants";
 import type { BranchItem, PatientListItem } from "@/lib/types";
@@ -277,13 +277,10 @@ export function RegisterPatientModal({ onClose, onRegistered }: { onClose: () =>
             <Input id="reg-allergies" value={form.allergies} onChange={(e) => set("allergies", e.target.value)} placeholder="e.g. Penicillin, sulfa drugs" maxLength={500} />
           </Field>
         </div>
-        <p className={cn("text-xs text-slate-500")}>
+        <p className="text-xs text-slate-500">
           The patient receives a permanent MRN (e.g. PT-000013) that works at every branch. They can later self-register for the portal using the same full name and phone number.
         </p>
       </form>
     </Modal>
   );
 }
-
-// Suppress unused import warning if Badge usage changes in future refactors
-void Badge;

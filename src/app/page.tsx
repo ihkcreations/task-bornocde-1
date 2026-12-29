@@ -95,13 +95,13 @@ export default async function LandingPage() {
             </span>
             <span className="text-lg font-semibold tracking-tight text-slate-900">MediFlow</span>
           </Link>
-          <nav className="hidden items-center gap-7 text-sm font-medium text-slate-600 md:flex">
+          <nav className="hidden items-center gap-6 whitespace-nowrap text-sm font-medium text-slate-600 lg:flex">
             <a href="#problems" className="hover:text-slate-900">What it solves</a>
             <a href="#reliability" className="hover:text-slate-900">Engineering</a>
             <a href="#demo" className="hover:text-slate-900">Demo logins</a>
             <Link href="/docs" className="hover:text-slate-900">API docs</Link>
           </nav>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 whitespace-nowrap">
             {user ? (
               <Link href={homeForRole(user.role)} className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-brand-600 px-4 text-sm font-medium text-white shadow-sm hover:bg-brand-700">
                 Open {user.role === "PATIENT" ? "portal" : "workspace"} <ArrowRight className="h-4 w-4" />

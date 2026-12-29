@@ -68,7 +68,7 @@ export function AdminUsers() {
     }
   }
 
-  const staff = data?.staff ?? [];
+  const staff = useMemo(() => data?.staff ?? [], [data]);
   const grouped = useMemo(() => {
     const counts: Record<string, number> = {};
     for (const s of staff) counts[s.role] = (counts[s.role] ?? 0) + 1;

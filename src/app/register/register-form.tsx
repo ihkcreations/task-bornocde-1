@@ -2,7 +2,6 @@
 
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import useSWR from "swr";
 import { ArrowLeft, ArrowRight, CalendarCheck2, HeartPulse, ShieldCheck, Wifi } from "lucide-react";
 import { apiFetch, errorMessage } from "@/lib/client";
@@ -11,7 +10,6 @@ import type { BranchItem } from "@/lib/types";
 import { Alert, Button, Field, Input, Select, Textarea } from "@/components/ui";
 
 export function RegisterForm() {
-  const router = useRouter();
   const { data: branchData } = useSWR<{ branches: BranchItem[] }>("/api/branches");
   const branches = branchData?.branches ?? [];
 
@@ -64,8 +62,7 @@ export function RegisterForm() {
           branchId: form.branchId || branches[0]?.id,
         },
       });
-      router.replace(result.redirectTo);
-      router.refresh();
+      window.location.assign(result.redirectTo);
     } catch (err) {
       setError(errorMessage(err));
       setSubmitting(false);

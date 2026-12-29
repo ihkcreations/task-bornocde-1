@@ -2,7 +2,6 @@
 
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, Eye, EyeOff, HeartPulse, KeyRound, Lock, Mail, ShieldCheck, Sparkles } from "lucide-react";
 import { apiFetch, errorMessage } from "@/lib/client";
 import { Alert, Button, Field, Input } from "@/components/ui";
@@ -19,7 +18,6 @@ const DEMO_ACCOUNTS = [
 ];
 
 export function LoginForm({ initialEmail }: { initialEmail: string }) {
-  const router = useRouter();
   const matched = DEMO_ACCOUNTS.find((a) => a.email === initialEmail);
   const [email, setEmail] = useState(initialEmail);
   const [password, setPassword] = useState(matched ? DEMO_PASSWORD : "");
@@ -28,7 +26,7 @@ export function LoginForm({ initialEmail }: { initialEmail: string }) {
   const [submitting, setSubmitting] = useState(false);
   const [filledRole, setFilledRole] = useState<string | null>(matched?.label ?? null);
 
-  function useDemo(account: (typeof DEMO_ACCOUNTS)[number]) {
+  function fillDemo(account: (typeof DEMO_ACCOUNTS)[number]) {
     setEmail(account.email);
     setPassword(DEMO_PASSWORD);
     setFilledRole(account.label);
@@ -44,8 +42,9 @@ export function LoginForm({ initialEmail }: { initialEmail: string }) {
         method: "POST",
         body: { email, password },
       });
-      router.replace(result.redirectTo);
-      router.refresh();
+      // Full navigation guarantees the server renders with the new session
+      // cookie and avoids any stale client router cache from the login page.
+      window.location.assign(result.redirectTo);
     } catch (err) {
       setError(errorMessage(err));
       setSubmitting(false);
@@ -136,7 +135,7 @@ export function LoginForm({ initialEmail }: { initialEmail: string }) {
                 <li key={account.email}>
                   <button
                     type="button"
-                    onClick={() => useDemo(account)}
+                    onClick={() => fillDemo(account)}
                     className={`flex w-full items-center justify-between gap-3 rounded-xl border px-4 py-3 text-left transition ${
                       active ? "border-white/40 bg-white/15" : "border-white/10 bg-white/[0.06] hover:border-white/25 hover:bg-white/10"
                     }`}

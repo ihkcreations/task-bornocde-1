@@ -10,11 +10,9 @@ import {
   ChevronLeft,
   ChevronRight,
   ExternalLink,
-  FileText,
   FlaskConical,
   ListOrdered,
   Plus,
-  XCircle,
 } from "lucide-react";
 import { useSession } from "@/components/session-context";
 import {
@@ -24,7 +22,6 @@ import {
   Button,
   Card,
   EmptyState,
-  Field,
   Input,
   InvoiceStatusBadge,
   LoadingBlock,
@@ -78,7 +75,7 @@ export function AppointmentsBoard({ initialDate, initialStatus, initialDoctorId 
   const key = `/api/appointments${qs({ date, doctorId: isDoctor ? undefined : doctorFilter || undefined, branchId: isAdmin && !doctorFilter ? branchFilter || undefined : undefined, limit: 300 })}`;
   const { data, error, isLoading, isValidating, mutate } = useSWR<{ items: AppointmentRow[] }>(key, { refreshInterval: 15000 });
 
-  const allItems = data?.items ?? [];
+  const allItems = useMemo(() => data?.items ?? [], [data]);
   const counts = useMemo(() => {
     const map: Record<string, number> = { ALL: allItems.length };
     for (const status of APPOINTMENT_STATUSES) map[status] = 0;

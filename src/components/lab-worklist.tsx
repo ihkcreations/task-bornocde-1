@@ -64,7 +64,7 @@ export function LabWorklist({ initialStatus, initialQuery, initialNew = false, i
   const key = `/api/lab-orders${qs({ q: debounced || undefined, limit: 300 })}`;
   const { data, error, isLoading, mutate } = useSWR<{ items: LabOrderRow[] }>(key, { refreshInterval: 20000 });
 
-  const items = data?.items ?? [];
+  const items = useMemo(() => data?.items ?? [], [data]);
   const counts = useMemo(() => {
     const map: Record<string, number> = { ALL: items.length, ACTIVE: 0 };
     for (const status of ["ORDERED", "SAMPLE_COLLECTED", "IN_PROGRESS", "AWAITING_REVIEW", "RELEASED", "CANCELLED"] as LabOrderStatus[]) map[status] = 0;

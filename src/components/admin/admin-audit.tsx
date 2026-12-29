@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import useSWR from "swr";
 import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, ScrollText, Search } from "lucide-react";
-import { Alert, Badge, Button, Card, EmptyState, Input, LoadingBlock, PageHeader, RoleBadge, Select, cn } from "@/components/ui";
+import { Alert, Badge, Button, Card, EmptyState, Input, LoadingBlock, PageHeader, RoleBadge, Select } from "@/components/ui";
 import { errorMessage, qs } from "@/lib/client";
 import { formatDateTime } from "@/lib/format";
 import type { AuditLogRow } from "@/lib/types";
@@ -207,5 +207,3 @@ export function AdminAudit() {
 function FragmentRow({ children }: { children: React.ReactNode }) {
   return <>{children}</>;
 }
-
-void cn;

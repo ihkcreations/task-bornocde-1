@@ -23,13 +23,11 @@ import {
   type PaymentMethod,
 } from "@/lib/constants";
 import type { Actor } from "../types";
-import type { z } from "zod";
-import type { cancelInvoiceSchema, discountSchema, paymentSchema, refundSchema } from "@/lib/schemas";
 
-type PaymentInput = z.infer<typeof paymentSchema>;
-type RefundInput = z.infer<typeof refundSchema>;
-type DiscountInput = z.infer<typeof discountSchema>;
-type CancelInvoiceInput = z.infer<typeof cancelInvoiceSchema>;
+type PaymentInput = { amount: number; method: PaymentMethod; reference?: string | null; note?: string | null };
+type RefundInput = { amount: number; reason: string; method: PaymentMethod };
+type DiscountInput = { discountAmount: number; reason?: string | null };
+type CancelInvoiceInput = { reason: string; refundMethod?: PaymentMethod | null };
 
 // ---------------------------------------------------------------------------
 // List & detail

@@ -8,12 +8,44 @@ import { assertRole } from "../access";
 import { hashPassword } from "../password";
 import type { Actor } from "../types";
 import { ageFromDob, formatDate, formatDateTime, todayDhaka } from "@/lib/format";
-import type { z } from "zod";
-import type { createPatientSchema, registerSchema, updatePatientSchema } from "@/lib/schemas";
+import type { Gender } from "@/lib/constants";
 
-type CreatePatientInput = z.infer<typeof createPatientSchema>;
-type UpdatePatientInput = z.infer<typeof updatePatientSchema>;
-type RegisterInput = z.infer<typeof registerSchema>;
+type CreatePatientInput = {
+  fullName: string;
+  phone: string;
+  email?: string | null;
+  gender: Gender;
+  dateOfBirth: string;
+  bloodGroup?: string | null;
+  address?: string | null;
+  emergencyContactName?: string | null;
+  emergencyContactPhone?: string | null;
+  allergies?: string | null;
+  branchId?: string | null;
+};
+type UpdatePatientInput = {
+  fullName?: string;
+  phone?: string;
+  email?: string | null;
+  gender?: Gender;
+  dateOfBirth?: string;
+  bloodGroup?: string | null;
+  address?: string | null;
+  emergencyContactName?: string | null;
+  emergencyContactPhone?: string | null;
+  allergies?: string | null;
+  expectedVersion: number;
+};
+type RegisterInput = {
+  fullName: string;
+  email: string;
+  phone: string;
+  password: string;
+  gender: Gender;
+  dateOfBirth: string;
+  branchId: string;
+  address?: string | null;
+};
 
 const money = (value: unknown) => Number(value);
 

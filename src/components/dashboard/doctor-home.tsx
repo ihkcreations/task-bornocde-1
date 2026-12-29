@@ -4,7 +4,7 @@ import Link from "next/link";
 import useSWR from "swr";
 import { ArrowRight, CalendarDays, Clock3, FlaskConical, ListOrdered, Stethoscope, Users } from "lucide-react";
 import { useSession } from "@/components/session-context";
-import { Alert, AppointmentStatusBadge, Button, Card, CardHeader, EmptyState, LabStatusBadge, LoadingBlock, PageHeader, StatCard, buttonStyles, cn } from "@/components/ui";
+import { Alert, AppointmentStatusBadge, Card, CardHeader, EmptyState, LabStatusBadge, LoadingBlock, PageHeader, StatCard, buttonStyles, cn } from "@/components/ui";
 import { errorMessage, qs } from "@/lib/client";
 import { formatDate, formatDuration, formatSlotRange, formatTime, todayDhaka, toDhakaParts } from "@/lib/format";
 import type { LabOrderRow, QueueStaffData } from "@/lib/types";

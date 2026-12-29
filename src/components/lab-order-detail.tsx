@@ -3,22 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import useSWR from "swr";
-import {
-  AlertTriangle,
-  ArrowLeft,
-  Ban,
-  Check,
-  CheckCircle2,
-  ClipboardCheck,
-  ExternalLink,
-  FlaskConical,
-  Lock,
-  Printer,
-  RefreshCw,
-  Send,
-  ShieldAlert,
-  Undo2,
-} from "lucide-react";
+import { AlertTriangle, ArrowLeft, Ban, Check, ClipboardCheck, ExternalLink, FlaskConical, Lock, Printer, RefreshCw, Send, ShieldAlert, Undo2 } from "lucide-react";
 import { useSession } from "@/components/session-context";
 import { useToast } from "@/components/toast";
 import { ReportDocument } from "@/components/report-document";
@@ -633,5 +618,3 @@ function OrderedTestsTable({ order }: { order: LabOrderDetail }) {
     </div>
   );
 }
-
-void CheckCircle2;

@@ -10,7 +10,9 @@ import type { Tx } from "./db";
  * operations safe when several staff members act at the same instant.
  */
 export async function acquireLock(tx: Tx, key: string): Promise<void> {
-  await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${key}))`;
+  // pg_advisory_xact_lock returns `void`, which Prisma cannot deserialize from
+  // a raw SELECT — cast it to text so the round trip succeeds.
+  await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${key}))::text AS locked`;
 }
 
 /** Acquires multiple locks in a stable (sorted) order to avoid deadlocks. */

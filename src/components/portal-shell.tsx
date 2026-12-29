@@ -53,7 +53,7 @@ export function PortalShell({ user, children }: { user: SessionUser; children: R
             </span>
           </Link>
 
-          <nav className="hidden items-center gap-1 md:flex" aria-label="Portal navigation">
+          <nav className="hidden items-center gap-1 whitespace-nowrap lg:flex" aria-label="Portal navigation">
             {LINKS.map((link) => (
               <Link
                 key={link.href}
@@ -72,7 +72,7 @@ export function PortalShell({ user, children }: { user: SessionUser; children: R
 
           <div className="flex items-center gap-2 sm:gap-3">
             <NotificationBell />
-            <div className="hidden text-right sm:block">
+            <div className="hidden text-right sm:block xl:min-w-[8rem]">
               <p className="max-w-[10rem] truncate text-sm font-medium text-slate-800">{user.fullName}</p>
               <p className="text-[11px] text-slate-400">Patient</p>
             </div>
@@ -81,7 +81,7 @@ export function PortalShell({ user, children }: { user: SessionUser; children: R
             </Button>
           </div>
         </div>
-        <nav className="flex gap-1 overflow-x-auto border-t border-slate-100 px-3 py-2 md:hidden" aria-label="Portal navigation mobile">
+        <nav className="flex gap-1 overflow-x-auto border-t border-slate-100 px-3 py-2 lg:hidden" aria-label="Portal navigation mobile">
           {LINKS.map((link) => (
             <Link
               key={link.href}

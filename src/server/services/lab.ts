@@ -10,18 +10,20 @@ import { round2, serializeInvoiceSummary, toNum } from "./serializers";
 import { planLabTransition, type LabAction } from "../domain/lab";
 import { computeInvoiceStatus } from "../domain/billing";
 import { formatMoney, todayDhaka } from "@/lib/format";
-import type { InvoiceStatus, LabOrderStatus } from "@/lib/constants";
+import type { InvoiceStatus, LabOrderStatus, ResultFlag } from "@/lib/constants";
 import type { Actor } from "../types";
 import type { z } from "zod";
-import type {
-  createLabOrderSchema,
-  createLabTestSchema,
-  labTransitionSchema,
-  updateLabTestSchema,
-} from "@/lib/schemas";
+import type { createLabTestSchema, updateLabTestSchema } from "@/lib/schemas";
 
-type CreateLabOrderInput = z.infer<typeof createLabOrderSchema>;
-type LabTransitionInput = z.infer<typeof labTransitionSchema>;
+type CreateLabOrderInput = { patientId: string; labTestIds: string[]; appointmentId?: string | null; branchId?: string | null; notes?: string | null };
+type LabTransitionInput = {
+  action: LabAction;
+  version: number;
+  results?: { itemId: string; resultValue: string; resultUnit?: string | null; referenceRange?: string | null; flag?: ResultFlag | null }[];
+  reviewNote?: string | null;
+  rejectionReason?: string | null;
+  reason?: string | null;
+};
 type CreateLabTestInput = z.infer<typeof createLabTestSchema>;
 type UpdateLabTestInput = z.infer<typeof updateLabTestSchema>;
 

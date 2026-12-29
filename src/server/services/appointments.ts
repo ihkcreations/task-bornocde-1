@@ -18,7 +18,6 @@ import {
   formatMoney,
   formatTime,
   isValidDateString,
-  isValidTimeString,
   todayDhaka,
 } from "@/lib/format";
 import {
@@ -27,20 +26,13 @@ import {
   type OverrideType,
 } from "@/lib/constants";
 import type { Actor } from "../types";
-import type { z } from "zod";
-import type {
-  bookAppointmentSchema,
-  cancelAppointmentSchema,
-  completeAppointmentSchema,
-  rescheduleAppointmentSchema,
-} from "@/lib/schemas";
 
-type BookInput = z.infer<typeof bookAppointmentSchema>;
-type RescheduleInput = z.infer<typeof rescheduleAppointmentSchema>;
-type CompleteInput = z.infer<typeof completeAppointmentSchema>;
+type BookInput = { doctorId: string; date: string; startTime: string; patientId?: string | null; chiefComplaint?: string | null };
+type RescheduleInput = { date: string; startTime: string; reason?: string | null };
+type CompleteInput = { consultationNotes: string; diagnosis?: string | null; followUpDate?: string | null };
+type CancelInput = { reason: string };
 
 export const BOOKING_HORIZON_DAYS = 60;
-const ACTIVE_SLOT_STATUSES: AppointmentStatus[] = ["SCHEDULED", "CHECKED_IN", "IN_CONSULTATION", "COMPLETED"];
 
 // ---------------------------------------------------------------------------
 // Query shapes & serializers
@@ -699,11 +691,7 @@ export async function completeConsultation(actor: Actor, id: string, input: Comp
 // Cancel / no-show
 // ---------------------------------------------------------------------------
 
-export async function cancelAppointment(
-  actor: Actor,
-  id: string,
-  input: z.infer<typeof cancelAppointmentSchema>,
-) {
+export async function cancelAppointment(actor: Actor, id: string, input: CancelInput) {
   assertRole(actor.role, ["PATIENT", "RECEPTIONIST", "ADMIN"]);
 
   return runTransaction(async (tx) => {
